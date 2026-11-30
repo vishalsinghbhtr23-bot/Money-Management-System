@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack – Smart Money Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="index.js"defer></script>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand"><span class="logo">₹</span> FinTrack</div>
+            <nav>
+                <a href="#dashboard" class="nav-link active" data-page="dashboard">Dashboard</a>
+                <a href="#transactions" class="nav-link" data-page="transactions">Transactions</a>
+                <a href="#income" class="nav-link" data-page="income">Income</a>
+                <a href="#expenses" class="nav-link" data-page="expenses">Expenses</a>
+                <a href="#budgets" class="nav-link" data-page="budgets">Budgets</a>
+                <a href="#goals" class="nav-link" data-page="goals">Savings Goals</a>
+                <a href="#reports" class="nav-link" data-page="reports">Reports</a>
+                <a href="#settings" class="nav-link" data-page="settings">Settings</a>
+            </nav>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <h1 id="page-title">Dashboard</h1>
+                <button class="btn" id="add-btn" data-action="add">+ Add transaction</button>
+            </header>
+
+            <section class="page active" id="page-dashboard">
+                <div class="grid stats">
+                    <div class="card">
+                        <div class="stat-label">Total Balance</div>
+                        <div class="stat-value" id="s-balance"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Total Income</div>
+                        <div class="stat-value pos" id="s-income"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Total Expenses</div>
+                        <div class="stat-value neg" id="s-expense"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Total Savings</div>
+                        <div class="stat-value" id="s-savings"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Monthly Budget</div>
+                        <div class="stat-value" id="s-budget"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Savings Rate (this month)</div>
+                        <div class="stat-value" id="s-rate"></div>
+                    </div>
+                </div>
+                <div class="grid two" style="margin-top:16px">
+                    <div class="card">
+                        <h2>Income vs Expenses</h2>
+                        <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h2>Expense Distribution (this month)</h2>
+                        <div class="chart-box"><canvas id="chart-pie"></canvas></div>
+                    </div>
+                </div>
+                <div class="grid two" style="margin-top:16px">
+                    <div class="card">
+                        <h2>Recent Transactions</h2>
+                        <div id="recent"></div>
+                    </div>
+                    <div class="card">
+                        <h2>Budget Progress</h2>
+                        <div id="dash-budget"></div>
+                        <h2 style="margin-top:18px">Financial Health</h2>
+                        <div id="health" class="muted"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page" id="page-transactions" data-scope="all"></section>
+            <section class="page" id="page-income" data-scope="income"></section>
+            <section class="page" id="page-expenses" data-scope="expense"></section>
+
+            <section class="page" id="page-budgets">
+                <div class="card">
+                    <h2>Monthly Overview</h2>
+                    <div id="budget-overall"></div>
+                </div>
+                <div class="card" style="margin-top:16px">
+                    <h2>Set Budgets</h2>
+                    <div class="form" id="budget-inputs"></div>
+                    <div class="actions" style="margin-top:14px"><button class="btn" data-action="save-budgets">Save
+                            budgets</button></div>
+                </div>
+                <div class="card" style="margin-top:16px">
+                    <h2>Category Progress (this month)</h2>
+                    <div id="budget-cats"></div>
+                </div>
+            </section>
+
+            <section class="page" id="page-goals">
+                <div class="card">
+                    <h2>Add Savings Goal</h2>
+                    <form id="goal-form" class="form">
+                        <label>Goal name<input name="gname" required placeholder="e.g. Buy a Laptop"></label>
+                        <label>Target amount<input name="gtarget" type="number" min="1" step="1" required></label>
+                        <label>Already saved<input name="gsaved" type="number" min="0" step="1" value="0"></label>
+                        <label>Target date<input name="gdate" type="date" required></label>
+                        <button class="btn" type="submit">Create goal</button>
+                    </form>
+                </div>
+                <div class="grid two" id="goal-list" style="margin-top:16px"></div>
+            </section>
+
+            <section class="page" id="page-reports">
+                <div class="rep-controls">
+                    <select id="rep-month" aria-label="Month"></select>
+                    <select id="rep-year" aria-label="Year"></select>
+                    <button class="btn ghost" data-action="csv-report">Download CSV</button>
+                    <button class="btn ghost" data-action="print">Print report</button>
+                </div>
+                <div class="grid stats">
+                    <div class="card">
+                        <div class="stat-label">Income</div>
+                        <div class="stat-value pos" id="r-income"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Expenses</div>
+                        <div class="stat-value neg" id="r-expense"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Net Savings</div>
+                        <div class="stat-value" id="r-net"></div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Top Spending Category</div>
+                        <div class="stat-value" id="r-top" style="font-size:1.05rem"></div>
+                    </div>
+                </div>
+                <p class="muted" id="r-summary" style="margin:14px 0"></p>
+                <div class="grid two">
+                    <div class="card">
+                        <h2>Category-wise Expenses</h2>
+                        <div class="chart-box"><canvas id="chart-cat"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h2>Trend (6 months)</h2>
+                        <div class="chart-box"><canvas id="chart-trend"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page" id="page-settings">
+                <div class="grid two">
+                    <div class="card">
+                        <h2>Appearance & Currency</h2>
+                        <div class="actions" style="margin-bottom:14px"><button class="btn ghost"
+                                data-action="toggle-theme">Switch dark / light theme</button></div>
+                        <label>Currency<select id="currency"></select></label>
+                    </div>
+                    <div class="card">
+                        <h2>Data</h2>
+                        <div class="actions">
+                            <button class="btn ghost" data-action="export-csv">Export CSV</button>
+                            <button class="btn ghost" data-action="export-json">Export JSON backup</button>
+                            <button class="btn ghost" data-action="import">Import JSON backup</button>
+                            <input type="file" id="import-file" accept="application/json" hidden>
+                            <button class="btn danger" data-action="reset">Reset all data</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal" id="tx-modal">
+        <div class="card">
+            <h2 id="modal-title">Add transaction</h2>
+            <form id="tx-form" class="form">
+                <input type="hidden" name="id">
+                <label>Type<select name="type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select></label>
+                <label>Amount (₹)<input name="amount" type="number" min="1" step="0.01" required></label>
+                <label>Category<select name="category"></select></label>
+                <label>Date<input name="date" type="date" required></label>
+                <label class="full">Description<input name="title" maxlength="80" required></label>
+                <label>Payment method<select name="method"></select></label>
+                <div class="actions full" style="justify-content:flex-end">
+                    <button type="button" class="btn ghost" data-action="close-modal">Cancel</button>
+                    <button class="btn" type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
